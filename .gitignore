@@ -1,0 +1,31 @@
+# Runtime artifacts produced by setup.bat
+runtime/
+models/
+output/
+
+# User config
+config.json
+*.log
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*~
+
+# OS
+Thumbs.db
+.DS_Store
+desktop.ini
+
+# Downloads cache
+downloads/
+*.tmp
+*.partial
