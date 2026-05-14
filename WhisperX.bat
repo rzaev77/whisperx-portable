@@ -6,8 +6,8 @@ cd /d "%~dp0"
 call "%~dp0tools\env.bat"
 
 if not exist "%PYTHON_EXE%" (
-    echo [WhisperX] Установка ещё не выполнена.
-    echo Сначала запустите setup.bat, затем повторите.
+    echo [WhisperX] Not installed yet.
+    echo Run setup.bat first, then retry.
     pause
     exit /b 1
 )

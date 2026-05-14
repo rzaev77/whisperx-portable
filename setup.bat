@@ -4,18 +4,19 @@ setlocal EnableExtensions
 cd /d "%~dp0"
 
 REM ============================================================
-REM  WhisperX Portable - однократная установка
-REM
-REM  Скачивает портативный Python, ffmpeg и устанавливает WhisperX
-REM  со всеми зависимостями в ./runtime/.
-REM  После завершения папку можно скопировать на любую Windows-машину
-REM  с драйвером NVIDIA и запустить WhisperX.bat.
+REM  WhisperX Portable - one-time installer
+
+REM  All user-facing text lives in the PowerShell script so we
+REM  do not have to fight cmd.exe codepage issues with Cyrillic.
+REM  Downloads portable Python, ffmpeg and installs WhisperX into
+REM  ./runtime/. After it finishes you can copy the whole folder
+REM  to any Windows box with an NVIDIA driver and run WhisperX.bat.
 REM ============================================================
 
 where powershell.exe >nul 2>&1
 if errorlevel 1 (
-    echo [ОШИБКА] PowerShell не найден, но он необходим.
-    echo PowerShell входит во все поддерживаемые версии Windows.
+    echo [ERROR] powershell.exe not found, but it is required.
+    echo PowerShell ships with every supported Windows release.
     pause
     exit /b 1
 )
@@ -25,10 +26,9 @@ set "RC=%ERRORLEVEL%"
 
 echo.
 if %RC% NEQ 0 (
-    echo [setup.bat] Установка завершилась с ошибкой, код %RC%.
+    echo [setup.bat] Installation failed with exit code %RC%.
 ) else (
-    echo [setup.bat] Установка успешно завершена.
-    echo Теперь можно запустить WhisperX.bat для открытия GUI.
+    echo [setup.bat] Installation finished. Run WhisperX.bat to open the GUI.
 )
 echo.
 pause

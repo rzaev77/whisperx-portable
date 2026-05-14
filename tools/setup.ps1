@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     Однократный установщик WhisperX Portable для Windows.
 
