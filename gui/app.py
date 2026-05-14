@@ -100,8 +100,8 @@ LANGUAGES = [
 ]
 
 AUDIO_PATTERNS = [
-    ("Audio / video", "*.mp3 *.wav *.flac *.ogg *.opus *.m4a *.aac *.mp4 *.mkv *.mov *.webm *.avi"),
-    ("All files", "*.*"),
+    ("Аудио / видео", "*.mp3 *.wav *.flac *.ogg *.opus *.m4a *.aac *.mp4 *.mkv *.mov *.webm *.avi"),
+    ("Все файлы", "*.*"),
 ]
 
 
@@ -213,7 +213,7 @@ class Runner:
 
     def start(self, cmd: list[str], cwd: str) -> None:
         if self.is_running:
-            raise RuntimeError("a job is already running")
+            raise RuntimeError("задача уже выполняется")
         self._cancel_requested = False
         creationflags = 0
         if sys.platform == "win32":
@@ -291,33 +291,33 @@ class WhisperXGui:
         outer.pack(fill=BOTH, expand=True)
 
         # Input file row ------------------------------------------------
-        input_frame = ttk.LabelFrame(outer, text="Input")
+        input_frame = ttk.LabelFrame(outer, text="Исходный файл")
         input_frame.pack(fill="x", pady=(0, 6))
 
         self.var_input = StringVar()
         ttk.Entry(input_frame, textvariable=self.var_input).pack(
             side="left", fill="x", expand=True, padx=self.PADX, pady=self.PADY
         )
-        ttk.Button(input_frame, text="Browse…", command=self._pick_input).pack(
+        ttk.Button(input_frame, text="Обзор…", command=self._pick_input).pack(
             side="left", padx=(0, self.PADX), pady=self.PADY
         )
 
         # Output row ----------------------------------------------------
-        output_frame = ttk.LabelFrame(outer, text="Output directory")
+        output_frame = ttk.LabelFrame(outer, text="Папка результата")
         output_frame.pack(fill="x", pady=(0, 6))
         self.var_output = StringVar()
         ttk.Entry(output_frame, textvariable=self.var_output).pack(
             side="left", fill="x", expand=True, padx=self.PADX, pady=self.PADY
         )
-        ttk.Button(output_frame, text="Browse…", command=self._pick_output).pack(
+        ttk.Button(output_frame, text="Обзор…", command=self._pick_output).pack(
             side="left", padx=(0, self.PADX), pady=self.PADY
         )
-        ttk.Button(output_frame, text="Open", command=self._open_output).pack(
+        ttk.Button(output_frame, text="Открыть", command=self._open_output).pack(
             side="left", padx=(0, self.PADX), pady=self.PADY
         )
 
         # Options grid --------------------------------------------------
-        opts = ttk.LabelFrame(outer, text="Options")
+        opts = ttk.LabelFrame(outer, text="Параметры")
         opts.pack(fill="x", pady=(0, 6))
         for i in range(4):
             opts.columnconfigure(i, weight=1)
@@ -336,48 +336,48 @@ class WhisperXGui:
         self.var_hf_token = StringVar()
         self.var_extra_args = StringVar()
 
-        self._add_combobox(opts, 0, 0, "Model", self.var_model, MODELS)
-        self._add_combobox(opts, 0, 1, "Language", self.var_language, LANGUAGES)
-        self._add_combobox(opts, 0, 2, "Device", self.var_device, DEVICES)
-        self._add_combobox(opts, 0, 3, "Compute type", self.var_compute_type, COMPUTE_TYPES)
+        self._add_combobox(opts, 0, 0, "Модель", self.var_model, MODELS)
+        self._add_combobox(opts, 0, 1, "Язык", self.var_language, LANGUAGES)
+        self._add_combobox(opts, 0, 2, "Устройство", self.var_device, DEVICES)
+        self._add_combobox(opts, 0, 3, "Тип вычислений", self.var_compute_type, COMPUTE_TYPES)
 
-        self._add_combobox(opts, 1, 0, "Output format", self.var_output_format, OUTPUT_FORMATS)
-        self._add_spinbox(opts, 1, 1, "Batch size", self.var_batch_size, 1, 64)
-        ttk.Checkbutton(opts, text="Force alignment (word timings)", variable=self.var_align).grid(
+        self._add_combobox(opts, 1, 0, "Формат вывода", self.var_output_format, OUTPUT_FORMATS)
+        self._add_spinbox(opts, 1, 1, "Размер батча", self.var_batch_size, 1, 64)
+        ttk.Checkbutton(opts, text="Выравнивание (временные метки слов)", variable=self.var_align).grid(
             row=1, column=2, sticky="w", padx=self.PADX, pady=self.PADY
         )
-        ttk.Checkbutton(opts, text="Highlight words", variable=self.var_highlight_words).grid(
+        ttk.Checkbutton(opts, text="Подсвечивать слова", variable=self.var_highlight_words).grid(
             row=1, column=3, sticky="w", padx=self.PADX, pady=self.PADY
         )
 
         # Diarization sub-frame ----------------------------------------
-        diar = ttk.LabelFrame(outer, text="Speaker diarization (optional)")
+        diar = ttk.LabelFrame(outer, text="Диаризация говорящих (опционально)")
         diar.pack(fill="x", pady=(0, 6))
         for i in range(4):
             diar.columnconfigure(i, weight=1)
 
-        ttk.Checkbutton(diar, text="Enable diarization", variable=self.var_diarize).grid(
+        ttk.Checkbutton(diar, text="Включить диаризацию", variable=self.var_diarize).grid(
             row=0, column=0, sticky="w", padx=self.PADX, pady=self.PADY
         )
-        self._add_spinbox(diar, 0, 1, "Min speakers", self.var_min_speakers, 0, 64)
-        self._add_spinbox(diar, 0, 2, "Max speakers", self.var_max_speakers, 0, 64)
-        ttk.Label(diar, text="HF token").grid(row=1, column=0, sticky="w", padx=self.PADX)
+        self._add_spinbox(diar, 0, 1, "Мин. говорящих", self.var_min_speakers, 0, 64)
+        self._add_spinbox(diar, 0, 2, "Макс. говорящих", self.var_max_speakers, 0, 64)
+        ttk.Label(diar, text="Токен HF").grid(row=1, column=0, sticky="w", padx=self.PADX)
         ttk.Entry(diar, textvariable=self.var_hf_token, show="•").grid(
             row=1, column=1, columnspan=3, sticky="ew", padx=self.PADX, pady=self.PADY
         )
         ttk.Label(
             diar,
             text=(
-                "For diarization, accept the model agreement at "
+                "Для диаризации примите соглашение модели на "
                 "huggingface.co/pyannote/speaker-diarization-community-1 "
-                "and paste your access token above."
+                "и вставьте ваш токен в поле выше."
             ),
             wraplength=900,
             foreground="gray",
         ).grid(row=2, column=0, columnspan=4, sticky="w", padx=self.PADX, pady=(0, self.PADY))
 
         # Extra args ----------------------------------------------------
-        extra = ttk.LabelFrame(outer, text="Extra CLI flags (advanced)")
+        extra = ttk.LabelFrame(outer, text="Дополнительные флаги CLI (расширенные)")
         extra.pack(fill="x", pady=(0, 6))
         ttk.Entry(extra, textvariable=self.var_extra_args).pack(
             fill="x", padx=self.PADX, pady=self.PADY
@@ -386,15 +386,15 @@ class WhisperXGui:
         # Buttons -------------------------------------------------------
         btns = ttk.Frame(outer)
         btns.pack(fill="x", pady=(0, 6))
-        self.btn_start = ttk.Button(btns, text="Transcribe", command=self._on_start)
+        self.btn_start = ttk.Button(btns, text="Транскрибировать", command=self._on_start)
         self.btn_start.pack(side="left")
         self.btn_cancel = ttk.Button(
-            btns, text="Cancel", command=self._on_cancel, state=DISABLED
+            btns, text="Отмена", command=self._on_cancel, state=DISABLED
         )
         self.btn_cancel.pack(side="left", padx=(self.PADX, 0))
-        self.btn_clear_log = ttk.Button(btns, text="Clear log", command=self._clear_log)
+        self.btn_clear_log = ttk.Button(btns, text="Очистить лог", command=self._clear_log)
         self.btn_clear_log.pack(side="left", padx=(self.PADX, 0))
-        self.var_status = StringVar(value="Ready")
+        self.var_status = StringVar(value="Готово")
         ttk.Label(btns, textvariable=self.var_status, foreground="gray").pack(
             side="right"
         )
@@ -457,13 +457,13 @@ class WhisperXGui:
     # -- Actions ---------------------------------------------------------
     def _pick_input(self) -> None:
         path = filedialog.askopenfilename(
-            title="Select audio or video", filetypes=AUDIO_PATTERNS
+            title="Выберите аудио или видео", filetypes=AUDIO_PATTERNS
         )
         if path:
             self.var_input.set(path)
 
     def _pick_output(self) -> None:
-        path = filedialog.askdirectory(title="Select output directory")
+        path = filedialog.askdirectory(title="Выберите папку для результатов")
         if path:
             self.var_output.set(path)
 
@@ -480,17 +480,17 @@ class WhisperXGui:
             return
         cfg = self._gather_config()
         if not cfg.last_input:
-            messagebox.showerror("WhisperX", "Please select an input file first.")
+            messagebox.showerror("WhisperX", "Сначала выберите исходный файл.")
             return
         if not Path(cfg.last_input).exists():
-            messagebox.showerror("WhisperX", f"Input file not found:\n{cfg.last_input}")
+            messagebox.showerror("WhisperX", f"Исходный файл не найден:\n{cfg.last_input}")
             return
         if cfg.diarize and not cfg.hf_token:
             if not messagebox.askyesno(
                 "WhisperX",
-                "Diarization is enabled but no Hugging Face token was provided.\n"
-                "The diarization model download will fail without one.\n\n"
-                "Continue anyway?",
+                "Диаризация включена, но токен Hugging Face не указан.\n"
+                "Скачивание модели диаризации без него не удастся.\n\n"
+                "Продолжить всё равно?",
             ):
                 return
         Path(cfg.output_dir).mkdir(parents=True, exist_ok=True)
@@ -500,28 +500,28 @@ class WhisperXGui:
         job = TranscribeJob(inputs=[cfg.last_input], config=cfg)
         cmd = job.build_command(sys.executable)
         self._append_log("=" * 70)
-        self._append_log(f"Running: {subprocess.list2cmdline(cmd)}")
+        self._append_log(f"Запуск: {subprocess.list2cmdline(cmd)}")
         self._append_log("=" * 70)
         try:
             self.runner.start(cmd, cwd=str(REPO_ROOT))
         except Exception as exc:
-            messagebox.showerror("WhisperX", f"Failed to start: {exc}")
+            messagebox.showerror("WhisperX", f"Не удалось запустить: {exc}")
             return
         self.btn_start.configure(state=DISABLED)
         self.btn_cancel.configure(state=NORMAL)
-        self.var_status.set("Running…")
+        self.var_status.set("Выполняется…")
 
     def _on_cancel(self) -> None:
         if not self.runner.is_running:
             return
-        if messagebox.askyesno("WhisperX", "Cancel the running transcription?"):
+        if messagebox.askyesno("WhisperX", "Прервать текущую транскрипцию?"):
             self.runner.cancel()
-            self.var_status.set("Cancelling…")
+            self.var_status.set("Прерывается…")
 
     def _on_close(self) -> None:
         if self.runner.is_running:
             if not messagebox.askyesno(
-                "WhisperX", "A transcription is still running. Cancel and quit?"
+                "WhisperX", "Транскрипция ещё выполняется. Прервать и выйти?"
             ):
                 return
             self.runner.cancel()
@@ -560,22 +560,22 @@ class WhisperXGui:
         self.btn_start.configure(state=NORMAL)
         self.btn_cancel.configure(state=DISABLED)
         if cancelled:
-            self.var_status.set("Cancelled")
-            self._append_log("[whisperx] cancelled by user")
+            self.var_status.set("Прервано")
+            self._append_log("[whisperx] прервано пользователем")
             return
         if rc == 0:
-            self.var_status.set("Done")
-            self._append_log("[whisperx] finished successfully")
+            self.var_status.set("Готово")
+            self._append_log("[whisperx] успешно завершено")
             messagebox.showinfo(
                 "WhisperX",
-                f"Transcription finished.\nOutput dir:\n{self.var_output.get()}",
+                f"Транскрипция завершена.\nПапка результатов:\n{self.var_output.get()}",
             )
         else:
-            self.var_status.set(f"Failed (rc={rc})")
-            self._append_log(f"[whisperx] failed with exit code {rc}")
+            self.var_status.set(f"Ошибка (rc={rc})")
+            self._append_log(f"[whisperx] завершился с кодом {rc}")
             messagebox.showerror(
                 "WhisperX",
-                f"WhisperX exited with code {rc}. See the log for details.",
+                f"WhisperX завершился с кодом {rc}. Подробности в логе.",
             )
 
 

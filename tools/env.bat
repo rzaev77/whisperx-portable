@@ -1,10 +1,10 @@
 @echo off
 REM ============================================================
-REM  Common environment for WhisperX Portable launchers.
-REM  Sourced via `call "%~dp0tools\env.bat"` from the parent .bat.
+REM  Общее окружение для лаунчеров WhisperX Portable.
+REM  Подключается через `call "%~dp0tools\env.bat"` из родительского .bat.
 REM ============================================================
 
-REM Resolve the repo root (= parent of this script's directory).
+REM Корень репозитория = родительская папка этого скрипта.
 for %%I in ("%~dp0..") do set "WHISPERX_HOME=%%~fI"
 
 set "PYTHON_DIR=%WHISPERX_HOME%\runtime\python"
@@ -13,16 +13,17 @@ set "PYTHON_EXE=%VENV_DIR%\Scripts\python.exe"
 set "FFMPEG_BIN=%WHISPERX_HOME%\runtime\ffmpeg\bin"
 set "TORCH_LIB=%VENV_DIR%\Lib\site-packages\torch\lib"
 
-REM Make ffmpeg, the venv scripts and PyTorch's bundled CUDA DLLs visible.
+REM Делаем видимыми ffmpeg, venv Scripts и cuDNN DLL из PyTorch.
 set "PATH=%FFMPEG_BIN%;%TORCH_LIB%;%VENV_DIR%\Scripts;%PATH%"
 
-REM Force UTF-8 for filenames / stdout. Whisper outputs JSON/SRT in many
-REM languages, this prevents mojibake on legacy code-page consoles.
+REM Принудительный UTF-8 для имён файлов и stdout. WhisperX печатает
+REM JSON/SRT на разных языках - это предотвращает мусор в консолях
+REM с устаревшей кодовой страницей.
 set "PYTHONUTF8=1"
 set "PYTHONIOENCODING=utf-8"
 
-REM Pin Hugging Face / model caches inside the portable folder so
-REM nothing leaks into %USERPROFILE%.
+REM Кеши Hugging Face / моделей фиксируем внутри портативной папки,
+REM чтобы ничего не утекало в %USERPROFILE%.
 set "WHISPERX_CACHE=%WHISPERX_HOME%\models"
 set "HF_HOME=%WHISPERX_CACHE%\huggingface"
 set "TRANSFORMERS_CACHE=%HF_HOME%\transformers"

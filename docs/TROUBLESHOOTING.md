@@ -1,74 +1,74 @@
-# Troubleshooting
+# Решение проблем
 
-## `setup.bat` fails
+## `setup.bat` падает
 
 ### `tar.exe was not found`
 
-Windows 10 1803+ ships `tar.exe` in `C:\Windows\System32\`. If your system is older, install GNU tar (e.g. via Git for Windows) and ensure it is on `PATH`, then re-run `setup.bat`.
+В Windows 10 1803+ `tar.exe` лежит в `C:\Windows\System32\`. Если система старее — поставьте GNU tar (например, из Git for Windows), убедитесь, что он есть в `PATH`, и снова запустите `setup.bat`.
 
 ### `Could not list python-build-standalone assets`
 
-The installer fetches the latest portable Python build from GitHub. If you are behind a proxy, set `HTTPS_PROXY` before running `setup.bat`. If GitHub is unreachable, you can also pre-place a downloaded archive into `downloads/` and pass `-Force`.
+Установщик берёт свежую сборку портативного Python с GitHub. За прокси задайте `HTTPS_PROXY` перед запуском `setup.bat`. Если GitHub недоступен — можно заранее положить скачанный архив в `downloads/` и запустить с `-Force`.
 
-### Antivirus blocks the download
+### Антивирус блокирует загрузку
 
-Some antivirus tools quarantine the PyTorch CUDA wheel because of cuDNN DLLs. Whitelist the project folder, then re-run `setup.bat /Force`.
+Некоторые антивирусы кладут в карантин CUDA-сборку PyTorch из-за DLL cuDNN. Добавьте папку проекта в исключения и запустите `setup.bat /Force`.
 
-## Runtime errors (GUI / CLI)
+## Ошибки выполнения (GUI / CLI)
 
-### `Could not load library cudnn_cnn_infer64_8.dll` (or similar)
+### `Could not load library cudnn_cnn_infer64_8.dll` (или похожая)
 
-Your NVIDIA driver is older than the CUDA 12.8 wheels expect. Either:
+Драйвер NVIDIA старее, чем ожидают CUDA 12.8-сборки. Варианты:
 
-1. Update the driver to R555 or newer from [nvidia.com/Download](https://www.nvidia.com/Download/index.aspx), or
-2. Re-install with the CPU backend:
+1. Обновите драйвер до R555 или новее с [nvidia.com/Download](https://www.nvidia.com/Download/index.aspx), либо
+2. Переустановите с CPU-бекендом:
    ```bat
    powershell -ExecutionPolicy Bypass -File tools\setup.ps1 -Backend cpu -Force
    ```
 
 ### `RuntimeError: CUDA out of memory`
 
-Pick a smaller configuration in the GUI:
+Выберите в GUI конфигурацию поменьше:
 
 - `compute_type` → `int8`
-- `batch_size` → `4` or `2`
-- `model` → `medium` or `small`
+- `batch_size` → `4` или `2`
+- `model` → `medium` или `small`
 
-The `large-v3` model needs ~10 GB VRAM at default settings.
+Модель `large-v3` при настройках по умолчанию требует ~10 ГБ VRAM.
 
 ### `Could not load model … from …huggingface…`
 
-- For diarization: confirm you accepted the user agreement at <https://huggingface.co/pyannote/speaker-diarization-community-1> and pasted the token in the GUI.
-- For alignment models: some Hugging Face wav2vec2 models are gated. Click the model card and accept the agreement.
-- A half-downloaded model can poison the cache; remove `models/huggingface/hub/<repo>/blobs/*.partial` and retry.
+- Для диаризации: убедитесь, что вы приняли пользовательское соглашение на <https://huggingface.co/pyannote/speaker-diarization-community-1> и вставили токен в GUI.
+- Для моделей выравнивания: некоторые wav2vec2 на Hugging Face — gated. Откройте карточку модели и примите соглашение.
+- Недокачанная модель может «отравить» кеш: удалите `models/huggingface/hub/<repo>/blobs/*.partial` и повторите.
 
-### Output is silent or transcribes a hum
+### Тишина в результате или транскрипция «гудения»
 
-WhisperX needs the file to be decodable by ffmpeg. Try `ffprobe input.ext` from the bundled ffmpeg:
+WhisperX требует, чтобы файл декодировался через ffmpeg. Проверьте `ffprobe input.ext` из встроенного ffmpeg:
 
 ```bat
 call tools\env.bat
 ffprobe path\to\file.ext
 ```
 
-If ffprobe fails, the codec is unusual; convert the file first.
+Если ffprobe тоже падает — кодек нестандартный, сначала перекодируйте файл.
 
-### The GUI window does not appear
+### Окно GUI не появляется
 
-Check `runtime/install.json` exists; if not, run `setup.bat`. If it exists, run the GUI from a console to see the traceback:
+Проверьте наличие `runtime/install.json`; если его нет, запустите `setup.bat`. Если он есть — запустите GUI из консоли, чтобы увидеть traceback:
 
 ```bat
 call tools\env.bat
 "%PYTHON_EXE%" -X utf8 gui\app.py
 ```
 
-### `tcl/tk` import error
+### Ошибка импорта `tcl/tk`
 
-The portable Python build includes Tk by default. If you replaced `runtime/python/` manually with a non-Tk build, re-run `setup.bat /Force`.
+Портативная сборка Python включает Tk по умолчанию. Если вы вручную заменили `runtime/python/` на сборку без Tk — запустите `setup.bat /Force`.
 
-## Diagnostics
+## Диагностика
 
-### Show what is installed
+### Показать, что установлено
 
 ```bat
 call tools\env.bat
@@ -76,24 +76,24 @@ call tools\env.bat
 "%PYTHON_EXE%" -c "import torch; print(torch.__version__, torch.cuda.is_available())"
 ```
 
-### Reset everything
+### Полный сброс
 
 ```bat
 powershell -ExecutionPolicy Bypass -File tools\setup.ps1 -Force
 ```
 
-This wipes `runtime/` (Python, venv, ffmpeg) but keeps `models/` and `config.json`.
+Это сотрёт `runtime/` (Python, venv, ffmpeg), но сохранит `models/` и `config.json`.
 
-### Wipe the model cache
+### Очистить кеш моделей
 
 ```bat
 rmdir /s /q models
 ```
 
-Models will be re-downloaded on next use.
+Модели будут заново скачаны при следующем использовании.
 
-## Getting help
+## Куда обращаться за помощью
 
-For problems that come from upstream WhisperX (e.g. transcription quality, language support), open an issue against [m-bain/whisperX](https://github.com/m-bain/whisperX).
+Проблемы из апстрима WhisperX (качество транскрипции, поддержка языков и т.п.) — заводите issue в [m-bain/whisperX](https://github.com/m-bain/whisperX).
 
-For problems specific to this portable bundle (setup.bat, the launchers, the GUI), open an issue here.
+Проблемы, специфичные для этой портативной сборки (setup.bat, лаунчеры, GUI), — открывайте issue здесь.

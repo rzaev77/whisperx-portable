@@ -1,27 +1,27 @@
 <#
 .SYNOPSIS
-    One-time installer for WhisperX Portable on Windows.
+    Однократный установщик WhisperX Portable для Windows.
 
 .DESCRIPTION
-    Downloads a portable Python distribution (python-build-standalone),
-    ffmpeg, then installs WhisperX with the requested compute backend
-    into a self-contained runtime directory next to this script.
+    Скачивает портативный Python (python-build-standalone), ffmpeg,
+    затем устанавливает WhisperX с выбранным вычислительным
+    бекендом в самодостаточную папку runtime/ рядом с этим скриптом.
 
-    After the installer finishes the entire repo folder is portable:
-    copy it to another Windows machine with an NVIDIA driver and run
-    WhisperX.bat -- no system-wide installation required.
+    После завершения вся папка репозитория портативна:
+    скопируйте её на другой Windows-компьютер с драйвером NVIDIA и
+    запустите WhisperX.bat - никакая системная установка не требуется.
 
 .PARAMETER Backend
-    cuda  : install PyTorch with CUDA 12.8 wheels (default, requires NVIDIA driver R555+)
-    cpu   : install CPU-only PyTorch wheels
-    auto  : pick cuda if `nvidia-smi` is available, otherwise cpu
+    cuda  : установить PyTorch со сборками CUDA 12.8 (по умолчанию, требует драйвер NVIDIA R555+)
+    cpu   : установить PyTorch только под CPU
+    auto  : выбрать cuda, если `nvidia-smi` доступен, иначе cpu
 
 .PARAMETER PythonVersion
-    Major.minor of the Python interpreter to download. Defaults to 3.12.
-    WhisperX supports 3.10..3.13.
+    Мажорная.минорная версия Python для скачивания. По умолчанию 3.12.
+    WhisperX поддерживает 3.10..3.13.
 
 .PARAMETER Force
-    Wipe an existing runtime/ directory before installing.
+    Стереть существующую папку runtime/ перед установкой.
 
 .EXAMPLE
     powershell -ExecutionPolicy Bypass -File tools\setup.ps1
@@ -40,7 +40,13 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$ProgressPreference = 'SilentlyContinue'  # speeds up Invoke-WebRequest hugely
+$ProgressPreference = 'SilentlyContinue'  # сильно ускоряет Invoke-WebRequest
+
+# Принудительный UTF-8 в консоли, чтобы кириллица не превращалась в мусор.
+try {
+    [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+    $OutputEncoding = [System.Text.Encoding]::UTF8
+} catch {}
 
 # ---------------------------------------------------------------
 # Paths
@@ -64,39 +70,39 @@ function Fail($msg) { Write-Host "[ERROR] $msg" -ForegroundColor Red; exit 1 }
 # Architecture & backend resolution
 # ---------------------------------------------------------------
 if ([Environment]::Is64BitOperatingSystem -eq $false) {
-    Fail "WhisperX Portable requires 64-bit Windows."
+    Fail "WhisperX Portable требует 64-битную Windows."
 }
 
 if ($Backend -eq 'auto') {
     $nvsmi = Get-Command nvidia-smi -ErrorAction SilentlyContinue
     if ($nvsmi) {
-        Write-Info "nvidia-smi detected -> installing CUDA backend."
+        Write-Info "nvidia-smi обнаружен -> устанавливаю бекенд CUDA."
         $Backend = 'cuda'
     } else {
-        Write-Info "No NVIDIA driver detected -> installing CPU backend."
+        Write-Info "Драйвер NVIDIA не найден -> устанавливаю бекенд CPU."
         $Backend = 'cpu'
     }
 }
 
-Write-Step "WhisperX Portable installer"
-Write-Info "Repo root      : $RepoRoot"
-Write-Info "Backend        : $Backend"
-Write-Info "Python version : $PythonVersion"
-Write-Info "Runtime dir    : $RuntimeDir"
+Write-Step "Установщик WhisperX Portable"
+Write-Info "Корень репо   : $RepoRoot"
+Write-Info "Бекенд        : $Backend"
+Write-Info "Версия Python : $PythonVersion"
+Write-Info "Папка runtime : $RuntimeDir"
 
 # ---------------------------------------------------------------
 # Pre-flight: ffmpeg + tar checks
 # ---------------------------------------------------------------
 $tar = Get-Command tar.exe -ErrorAction SilentlyContinue
 if (-not $tar) {
-    Fail "tar.exe was not found. Windows 10 1803+ ships with bsdtar; please update Windows or install GNU tar."
+    Fail "tar.exe не найден. Windows 10 1803+ поставляется с bsdtar; обновите Windows или установите GNU tar."
 }
 
 # ---------------------------------------------------------------
 # Optional clean
 # ---------------------------------------------------------------
 if ($Force -and (Test-Path $RuntimeDir)) {
-    Write-Step "Removing existing runtime directory (--Force)"
+    Write-Step "Удаляю существующую папку runtime (--Force)"
     Remove-Item -LiteralPath $RuntimeDir -Recurse -Force
 }
 
@@ -109,7 +115,7 @@ function Get-PbsAssetUrl {
     param([string]$PyMinor)
 
     $latestUrl = 'https://raw.githubusercontent.com/astral-sh/python-build-standalone/latest-release/latest-release.json'
-    Write-Info "Fetching python-build-standalone metadata..."
+    Write-Info "Получаю метаданные python-build-standalone..."
     $latest = Invoke-RestMethod -UseBasicParsing -Uri $latestUrl
 
     # Pull the GitHub release JSON to enumerate assets.
@@ -120,10 +126,10 @@ function Get-PbsAssetUrl {
             'Accept'     = 'application/vnd.github+json'
         }
     } catch {
-        Write-Warn "GitHub API unreachable, falling back to direct URL pattern."
+        Write-Warn "GitHub API недоступен."
         # Best-effort fallback. The exact patch version is not in the metadata file
         # so we cannot construct the URL without listing assets. Surface the error.
-        Fail "Could not list python-build-standalone assets: $($_.Exception.Message)"
+        Fail "Не удалось получить список артефактов python-build-standalone: $($_.Exception.Message)"
     }
 
     # Match: cpython-<full>+<tag>-x86_64-pc-windows-msvc-install_only.tar.gz
@@ -131,9 +137,9 @@ function Get-PbsAssetUrl {
     $pattern = "^cpython-$([regex]::Escape($PyMinor))\.\d+\+$([regex]::Escape($latest.tag))-x86_64-pc-windows-msvc-install_only\.tar\.gz$"
     $asset = $release.assets | Where-Object { $_.name -match $pattern } | Select-Object -First 1
     if (-not $asset) {
-        Fail "No Windows x86_64 install_only asset for Python $PyMinor in release $($latest.tag)."
+        Fail "Не найден Windows x86_64 install_only артефакт для Python $PyMinor в релизе $($latest.tag)."
     }
-    Write-Info "Selected: $($asset.name)"
+    Write-Info "Выбран: $($asset.name)"
     return [pscustomobject]@{
         Url      = $asset.browser_download_url
         FileName = $asset.name
@@ -149,10 +155,10 @@ function Invoke-Download {
     )
 
     if (Test-Path $OutFile) {
-        Write-Info "$Description already cached at $OutFile"
+        Write-Info "$Description уже в кеше: $OutFile"
         return
     }
-    Write-Info "Downloading $Description"
+    Write-Info "Скачиваю $Description"
     Write-Info "  $Url"
     $tmp = "$OutFile.partial"
     if (Test-Path $tmp) { Remove-Item -LiteralPath $tmp -Force }
@@ -164,7 +170,7 @@ function Invoke-Download {
 # 2. Download & extract Python
 # ---------------------------------------------------------------
 if (-not (Test-Path (Join-Path $PythonDir 'python.exe'))) {
-    Write-Step "Installing portable Python $PythonVersion"
+    Write-Step "Устанавливаю портативный Python $PythonVersion"
     $pyAsset = Get-PbsAssetUrl -PyMinor $PythonVersion
     $pyArchive = Join-Path $DownloadDir $pyAsset.FileName
     Invoke-Download -Url $pyAsset.Url -OutFile $pyArchive -Description "Python $PythonVersion"
@@ -173,24 +179,24 @@ if (-not (Test-Path (Join-Path $PythonDir 'python.exe'))) {
     if (Test-Path $pyExtract) { Remove-Item -LiteralPath $pyExtract -Recurse -Force }
     New-Item -ItemType Directory -Path $pyExtract | Out-Null
 
-    Write-Info "Extracting Python..."
+    Write-Info "Распаковываю Python..."
     & tar.exe -xzf $pyArchive -C $pyExtract
-    if ($LASTEXITCODE -ne 0) { Fail "tar failed to extract $pyArchive" }
+    if ($LASTEXITCODE -ne 0) { Fail "tar не смог распаковать $pyArchive" }
 
     # Archive layout is: python/ (the actual install_only root)
     $extractedRoot = Join-Path $pyExtract 'python'
     if (-not (Test-Path $extractedRoot)) {
-        Fail "Unexpected archive layout in $pyArchive"
+        Fail "Неожиданная структура архива $pyArchive"
     }
     Move-Item -LiteralPath $extractedRoot -Destination $PythonDir -Force
     Remove-Item -LiteralPath $pyExtract -Recurse -Force
-    Write-Ok "Python installed at $PythonDir"
+    Write-Ok "Python установлен в $PythonDir"
 } else {
-    Write-Step "Python already installed at $PythonDir (skipping)"
+    Write-Step "Python уже установлен в $PythonDir (пропускаю)"
 }
 
 $pyExe = Join-Path $PythonDir 'python.exe'
-if (-not (Test-Path $pyExe)) { Fail "python.exe missing at $pyExe" }
+if (-not (Test-Path $pyExe)) { Fail "python.exe не найден в $pyExe" }
 
 & $pyExe --version
 
@@ -198,24 +204,24 @@ if (-not (Test-Path $pyExe)) { Fail "python.exe missing at $pyExe" }
 # 3. Create venv
 # ---------------------------------------------------------------
 if (-not (Test-Path (Join-Path $VenvDir 'Scripts\python.exe'))) {
-    Write-Step "Creating venv at $VenvDir"
+    Write-Step "Создаю venv в $VenvDir"
     & $pyExe -m venv $VenvDir
-    if ($LASTEXITCODE -ne 0) { Fail "venv creation failed" }
+    if ($LASTEXITCODE -ne 0) { Fail "Не удалось создать venv" }
 } else {
-    Write-Step "venv already exists at $VenvDir (skipping)"
+    Write-Step "venv уже существует в $VenvDir (пропускаю)"
 }
 
 $venvPy  = Join-Path $VenvDir 'Scripts\python.exe'
 $venvPip = @($venvPy, '-m', 'pip')
 
-Write-Step "Upgrading pip / setuptools / wheel"
+Write-Step "Обновляю pip / setuptools / wheel"
 & $venvPy -m pip install --upgrade pip setuptools wheel
-if ($LASTEXITCODE -ne 0) { Fail "Failed to upgrade pip." }
+if ($LASTEXITCODE -ne 0) { Fail "Не удалось обновить pip." }
 
 # ---------------------------------------------------------------
 # 4. Install PyTorch (backend-specific) then WhisperX
 # ---------------------------------------------------------------
-Write-Step "Installing PyTorch ($Backend)"
+Write-Step "Устанавливаю PyTorch ($Backend)"
 $torchSpec = 'torch~=2.8.0', 'torchaudio~=2.8.0', 'torchvision~=0.23.0'
 switch ($Backend) {
     'cuda' { $torchIndex = 'https://download.pytorch.org/whl/cu128' }
@@ -223,35 +229,35 @@ switch ($Backend) {
 }
 
 & $venvPy -m pip install --index-url $torchIndex --extra-index-url https://pypi.org/simple @torchSpec
-if ($LASTEXITCODE -ne 0) { Fail "torch install failed (index=$torchIndex)." }
+if ($LASTEXITCODE -ne 0) { Fail "Установка torch не удалась (index=$torchIndex)." }
 
-Write-Step "Installing WhisperX and dependencies"
+Write-Step "Устанавливаю WhisperX и зависимости"
 & $venvPy -m pip install whisperx
-if ($LASTEXITCODE -ne 0) { Fail "whisperx install failed." }
+if ($LASTEXITCODE -ne 0) { Fail "Установка whisperx не удалась." }
 
 # ---------------------------------------------------------------
 # 5. Download & extract ffmpeg
 # ---------------------------------------------------------------
 $ffmpegBin = Join-Path $FfmpegDir 'bin\ffmpeg.exe'
 if (-not (Test-Path $ffmpegBin)) {
-    Write-Step "Installing ffmpeg"
+    Write-Step "Устанавливаю ffmpeg"
     $ffmpegUrl  = 'https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip'
     $ffmpegZip  = Join-Path $DownloadDir 'ffmpeg-release-essentials.zip'
-    Invoke-Download -Url $ffmpegUrl -OutFile $ffmpegZip -Description 'ffmpeg essentials build'
+    Invoke-Download -Url $ffmpegUrl -OutFile $ffmpegZip -Description 'сборка ffmpeg essentials'
 
     $ffmpegExtract = Join-Path $RuntimeDir '_ffmpeg_extract'
     if (Test-Path $ffmpegExtract) { Remove-Item -LiteralPath $ffmpegExtract -Recurse -Force }
     Expand-Archive -LiteralPath $ffmpegZip -DestinationPath $ffmpegExtract -Force
 
     $extractedFf = Get-ChildItem -LiteralPath $ffmpegExtract -Directory | Select-Object -First 1
-    if (-not $extractedFf) { Fail "ffmpeg archive layout unexpected." }
+    if (-not $extractedFf) { Fail "Неожиданная структура архива ffmpeg." }
 
     if (Test-Path $FfmpegDir) { Remove-Item -LiteralPath $FfmpegDir -Recurse -Force }
     Move-Item -LiteralPath $extractedFf.FullName -Destination $FfmpegDir -Force
     Remove-Item -LiteralPath $ffmpegExtract -Recurse -Force
-    Write-Ok "ffmpeg installed at $FfmpegDir"
+    Write-Ok "ffmpeg установлен в $FfmpegDir"
 } else {
-    Write-Step "ffmpeg already installed (skipping)"
+    Write-Step "ffmpeg уже установлен (пропускаю)"
 }
 
 # ---------------------------------------------------------------
@@ -268,7 +274,7 @@ $meta | ConvertTo-Json | Set-Content -Path $metaPath -Encoding UTF8
 # ---------------------------------------------------------------
 # 7. Smoke tests
 # ---------------------------------------------------------------
-Write-Step "Verifying installation"
+Write-Step "Проверяю установку"
 $smokeScript = @'
 import os, sys
 print(f"python   : {sys.version.split()[0]}")
@@ -287,17 +293,17 @@ $smokeScript | Set-Content -Path $smokePath -Encoding UTF8
 & $venvPy -X utf8 $smokePath
 $smokeRc = $LASTEXITCODE
 Remove-Item -LiteralPath $smokePath -Force -ErrorAction SilentlyContinue
-if ($smokeRc -ne 0) { Fail "Smoke test failed (rc=$smokeRc)." }
+if ($smokeRc -ne 0) { Fail "Смоук-тест не прошёл (rc=$smokeRc)." }
 
-Write-Step "All done!"
+Write-Step "Готово!"
 Write-Host @"
 
-Next steps:
-  - Double-click WhisperX.bat to launch the GUI.
-  - Or drag a media file onto WhisperX-CLI.bat for fast CLI transcription.
-  - For speaker diarization, generate a Hugging Face access token at
-    https://huggingface.co/settings/tokens and accept the user agreement at
+Дальнейшие шаги:
+  - Дважды кликните по WhisperX.bat, чтобы открыть GUI.
+  - Или перетащите медиа-файл на WhisperX-CLI.bat для быстрой транскрипции из CLI.
+  - Для диаризации говорящих создайте токен Hugging Face на
+    https://huggingface.co/settings/tokens и примите соглашение на
     https://huggingface.co/pyannote/speaker-diarization-community-1
-    Paste the token into the GUI's "Hugging Face token" field; it will be
-    saved in config.json next to the executable.
+    Вставьте токен в поле "Токен Hugging Face" в GUI -
+    он сохранится в config.json рядом с исполняемым файлом.
 "@

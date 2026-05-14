@@ -1,12 +1,13 @@
 @echo off
+chcp 65001 >nul 2>&1
 setlocal EnableExtensions
 cd /d "%~dp0"
 
 call "%~dp0tools\env.bat"
 
 if not exist "%PYTHON_EXE%" (
-    echo [WhisperX] Setup has not been run yet.
-    echo Please run setup.bat once before launching the GUI.
+    echo [WhisperX] Установка ещё не выполнена.
+    echo Сначала запустите setup.bat, затем повторите.
     pause
     exit /b 1
 )

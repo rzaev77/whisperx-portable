@@ -1,100 +1,100 @@
 # WhisperX Portable
 
-Portable Windows distribution of [WhisperX](https://github.com/m-bain/whisperx) — fast automatic speech recognition with word-level timestamps and speaker diarization.
+Портативная Windows-сборка [WhisperX](https://github.com/m-bain/whisperx) — быстрого автоматического распознавания речи с пословной разметкой времени и диаризацией говорящих.
 
-This repository is **not a fork** of WhisperX. It is a thin packaging layer:
+Этот репозиторий **не является форком** WhisperX. Это лёгкая обёртка-упаковщик:
 
-- `setup.bat` downloads a portable Python runtime, ffmpeg, PyTorch with CUDA 12.8 wheels and the upstream `whisperx` package from PyPI.
-- `WhisperX.bat` launches a small Tkinter GUI that wraps the `whisperx` CLI.
-- After `setup.bat` finishes, the entire folder is self-contained: copy it to any 64-bit Windows machine with an NVIDIA driver and run it without installing anything system-wide.
+- `setup.bat` скачивает портативный Python, ffmpeg, PyTorch со сборками CUDA 12.8 и пакет `whisperx` с PyPI.
+- `WhisperX.bat` запускает небольшой Tkinter GUI поверх CLI `whisperx`.
+- После завершения `setup.bat` папка становится самодостаточной: её можно скопировать на любую 64-битную Windows-машину с драйвером NVIDIA и запускать без системной установки.
 
-> Tested with `whisperx==3.8.x`, `torch~=2.8.0` (cu128). RU/EN UI hints. CPU fallback supported.
+> Протестировано с `whisperx==3.8.x`, `torch~=2.8.0` (cu128). Интерфейс на русском, есть CPU-режим.
 
 ---
 
-## Quick start
+## Быстрый старт
 
-1. Download or clone this repository, e.g. as a ZIP.
-2. Extract anywhere (the path may contain spaces but **must not** contain non-ASCII characters).
-3. Double-click `setup.bat`. The first run downloads ~3–5 GB into `runtime/` and `models/` and may take 10–30 minutes depending on your network.
-4. When it finishes, double-click `WhisperX.bat` to launch the GUI. Pick a media file and click **Transcribe**.
+1. Скачайте или клонируйте этот репозиторий (например, как ZIP-архив).
+2. Распакуйте в любую папку (путь может содержать пробелы, но **не должен** содержать символы вне ASCII).
+3. Дважды кликните `setup.bat`. Первый запуск скачивает ~3–5 ГБ в `runtime/` и `models/`, это может занять 10–30 минут в зависимости от скорости сети.
+4. После завершения дважды кликните `WhisperX.bat` для запуска GUI. Выберите медиа-файл и нажмите **Транскрибировать**.
 
-The drag-and-drop launcher `WhisperX-CLI.bat` accepts files dropped onto it and writes outputs to `output/`.
+Лаунчер `WhisperX-CLI.bat` принимает файлы через drag-and-drop и сохраняет результаты в `output/`.
 
-## Requirements
+## Требования
 
-| Component | Recommended |
+| Компонент | Рекомендация |
 | --- | --- |
-| Windows | 10 1809 / 11, 64-bit |
-| RAM | 8 GB (for `small`), 16 GB+ (for `large-v3`) |
-| GPU (optional) | NVIDIA with driver R555+ for CUDA 12.8 wheels (any RTX or ≥GTX 10-series) |
-| Disk | ~6 GB after `setup.bat`, plus model cache |
+| Windows | 10 1809 / 11, 64-бит |
+| ОЗУ | 8 ГБ (для `small`), 16 ГБ и больше (для `large-v3`) |
+| GPU (опционально) | NVIDIA с драйвером R555+ для сборок CUDA 12.8 (любая RTX или ≥GTX 10-й серии) |
+| Диск | ~6 ГБ после `setup.bat` + кеш моделей |
 
-CPU-only mode is available via `setup.bat /Backend cpu` (see [INSTALL.md](docs/INSTALL.md)).
+CPU-режим доступен через `setup.bat /Backend cpu` (см. [INSTALL.md](docs/INSTALL.md)).
 
-## What gets installed
+## Что устанавливается
 
-After running `setup.bat`, the layout is:
+После запуска `setup.bat` структура папки такая:
 
 ```
 whisperx-portable/
 ├── setup.bat
 ├── WhisperX.bat
 ├── WhisperX-CLI.bat
-├── tools/                 # installer + launcher helpers
-├── gui/                   # Tkinter GUI source
+├── tools/                 # установщик + хелперы для лаунчеров
+├── gui/                   # исходники Tkinter GUI
 ├── runtime/
-│   ├── python/            # python-build-standalone (portable Python)
-│   ├── venv/              # virtualenv with whisperx and deps
-│   ├── ffmpeg/            # bundled ffmpeg
-│   └── install.json       # backend metadata
-├── models/                # HF / faster-whisper model cache
-├── output/                # default output directory
-└── config.json            # last-used GUI settings
+│   ├── python/            # python-build-standalone (портативный Python)
+│   ├── venv/              # virtualenv с whisperx и зависимостями
+│   ├── ffmpeg/            # встроенный ffmpeg
+│   └── install.json       # метаданные бекенда
+├── models/                # кеш моделей HF / faster-whisper
+├── output/                # папка для результатов по умолчанию
+└── config.json            # последние настройки GUI
 ```
 
-Model files are cached under `models/` so they never leak into `%USERPROFILE%`. Move the folder anywhere — paths are resolved relative to the launcher.
+Файлы моделей кешируются в `models/`, чтобы ничего не утекало в `%USERPROFILE%`. Папку можно переносить куда угодно — пути вычисляются относительно лаунчера.
 
-## Speaker diarization (optional)
+## Диаризация говорящих (опционально)
 
-Diarization uses [pyannote](https://huggingface.co/pyannote/speaker-diarization-community-1) which is a gated Hugging Face model:
+Диаризация использует [pyannote](https://huggingface.co/pyannote/speaker-diarization-community-1) — модель Hugging Face с ограниченным доступом:
 
-1. Create a [Hugging Face account](https://huggingface.co/join).
-2. Visit the [model page](https://huggingface.co/pyannote/speaker-diarization-community-1) and accept the user agreement.
-3. Generate a [read-scope token](https://huggingface.co/settings/tokens).
-4. Paste the token into the **HF token** field in the GUI. It will be saved in `config.json`.
+1. Создайте [аккаунт Hugging Face](https://huggingface.co/join).
+2. Откройте [страницу модели](https://huggingface.co/pyannote/speaker-diarization-community-1) и примите пользовательское соглашение.
+3. Сгенерируйте [токен с правом чтения](https://huggingface.co/settings/tokens).
+4. Вставьте токен в поле **Токен HF** в GUI. Он сохранится в `config.json`.
 
-## CLI usage
+## Использование из командной строки
 
-You can also use WhisperX from the command line. The `WhisperX-CLI.bat` wrapper sets up the environment for you:
+WhisperX можно использовать и из консоли. Обёртка `WhisperX-CLI.bat` сама настроит окружение:
 
 ```bat
-REM Drag-and-drop a file onto WhisperX-CLI.bat, or:
+REM Перетащите файл на WhisperX-CLI.bat, либо:
 WhisperX-CLI.bat input.mp3 --model large-v3 --language ru --output_format srt
 ```
 
-For the full flag list:
+Полный список флагов:
 
 ```bat
 WhisperX-CLI.bat
 ```
 
-## Troubleshooting
+## Решение проблем
 
-See [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md). The most common issues are:
+См. [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md). Самые частые случаи:
 
-- **`Could not load library cudnn_*.dll`** — your NVIDIA driver is older than R555. Update to a recent driver from nvidia.com or rebuild the bundle with `setup.bat /Backend cpu`.
-- **`Out of memory`** — pick a smaller model or set `compute_type=int8` and `batch_size=4` in the GUI.
-- **`Could not download model`** — check `models/huggingface/` for half-downloaded files; delete them and retry. Some models (diarization) require a HF token.
+- **`Could not load library cudnn_*.dll`** — драйвер NVIDIA старее R555. Обновите драйвер с nvidia.com или пересоберите сборку через `setup.bat /Backend cpu`.
+- **`Out of memory`** — возьмите модель поменьше или поставьте в GUI `compute_type=int8` и `batch_size=4`.
+- **`Could not download model`** — проверьте `models/huggingface/` на недокачанные файлы; удалите их и повторите. Некоторые модели (диаризация) требуют токен HF.
 
-## Acknowledgements
+## Благодарности
 
-- WhisperX by [Max Bain](https://github.com/m-bain/whisperX) — the engine that does the actual work.
-- [faster-whisper](https://github.com/SYSTRAN/faster-whisper) and [CTranslate2](https://github.com/OpenNMT/CTranslate2) for the fast inference backend.
-- [pyannote-audio](https://github.com/pyannote/pyannote-audio) for VAD and diarization.
-- [python-build-standalone](https://github.com/astral-sh/python-build-standalone) for the portable CPython.
-- [gyan.dev](https://www.gyan.dev/ffmpeg/builds/) for the Windows ffmpeg builds.
+- WhisperX от [Max Bain](https://github.com/m-bain/whisperX) — собственно движок, делающий всю работу.
+- [faster-whisper](https://github.com/SYSTRAN/faster-whisper) и [CTranslate2](https://github.com/OpenNMT/CTranslate2) — быстрый бекенд инференса.
+- [pyannote-audio](https://github.com/pyannote/pyannote-audio) — VAD и диаризация.
+- [python-build-standalone](https://github.com/astral-sh/python-build-standalone) — портативный CPython.
+- [gyan.dev](https://www.gyan.dev/ffmpeg/builds/) — Windows-сборки ffmpeg.
 
-## License
+## Лицензия
 
-This bundle is BSD-2-Clause (see `LICENSE`). All third-party components retain their original licenses; ffmpeg is the LGPL "essentials" build by default.
+Эта сборка распространяется под BSD-2-Clause (см. `LICENSE`). Все сторонние компоненты сохраняют свои оригинальные лицензии; ffmpeg по умолчанию — сборка «essentials» под LGPL.
